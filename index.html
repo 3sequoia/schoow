@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schoow — Simulation d'inscription</title>
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface-muted: #F1EFE8;
+    --border: #E3E1D8;
+    --text-primary: #1F1E1B;
+    --text-secondary: #5F5E5A;
+    --text-muted: #888780;
+    --accent: #378ADD;
+    --accent-dark: #0C447C;
+    --accent-bg: #E6F1FB;
+    --success: #639922;
+    --success-bg: #EAF3DE;
+    --success-dark: #27500A;
+    --radius: 10px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-primary);
+    display: flex;
+    justify-content: center;
+    padding: 3rem 1.25rem;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .brand-name {
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+    font-size: 13px;
+    color: var(--text-secondary);
+    min-height: 18px;
+  }
+
+  .breadcrumb .sep {
+    color: var(--text-muted);
+  }
+
+  .step-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: var(--font);
+    margin-bottom: 1.5rem;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888780' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+
+  select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-bg);
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  button {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  button:hover { background: var(--surface-muted); }
+  button.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .check {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--success-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--success-dark);
+    font-weight: 700;
+  }
+
+  .result-title {
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  .path {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+  }
+
+  .path span.node {
+    background: var(--surface-muted);
+    padding: 5px 10px;
+    border-radius: var(--radius);
+    font-size: 13px;
+  }
+
+  .path span.arrow {
+    color: var(--text-muted);
+    align-self: center;
+    font-size: 13px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 1.25rem;
+  }
+
+  .stat {
+    background: var(--surface-muted);
+    border-radius: var(--radius);
+    padding: 1rem;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin: 0 0 4px;
+  }
+
+  .stat-value {
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .footer-actions {
+    margin-top: 1.25rem;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="brand">
+    <div class="brand-mark">S</div>
+    <div class="brand-name">Schoow — Inscription</div>
+  </div>
+  <div id="wizard"></div>
+</div>
+
+<script>
+const DATA = {
+  countries: [
+    { id: 'be', name: 'Belgique' },
+    { id: 'fr', name: 'France' }
+  ],
+  cities: {
+    be: [{ id: 'charleroi', name: 'Charleroi' }, { id: 'mons', name: 'Mons' }],
+    fr: [{ id: 'lille', name: 'Lille' }, { id: 'paris', name: 'Paris' }]
+  },
+  institutions: {
+    charleroi: [{ id: 'helha', name: 'HELHa' }],
+    mons: [{ id: 'umons', name: 'UMons' }],
+    lille: [{ id: 'ulille', name: 'Université de Lille' }],
+    paris: [{ id: 'sorbonne', name: 'Sorbonne Université' }]
+  },
+  campuses: {
+    helha: [{ id: 'montignies', name: 'Campus Montignies' }, { id: 'moncrabeau', name: 'Campus Moncrabeau' }],
+    umons: [{ id: 'plaine', name: 'Campus Plaine de Nimy' }],
+    ulille: [{ id: 'cite', name: 'Campus Cité Scientifique' }],
+    sorbonne: [{ id: 'jussieu', name: 'Campus Jussieu' }]
+  },
+  units: {
+    montignies: [{ id: 'ingenierie', name: 'Ingénierie', label: 'Faculté' }],
+    moncrabeau: [{ id: 'social', name: 'Travail social', label: 'Faculté' }],
+    plaine: [{ id: 'sciences', name: 'Sciences', label: 'Faculté' }],
+    cite: [{ id: 'ufr-info', name: 'Informatique', label: 'UFR' }],
+    jussieu: [{ id: 'ufr-sciences', name: 'Sciences et ingénierie', label: 'UFR' }]
+  },
+  programs: {
+    ingenierie: [{ id: 'info-helha', name: 'Informatique', field: 'cs' }, { id: 'elec-helha', name: 'Électromécanique', field: 'eng' }],
+    social: [{ id: 'as', name: 'Assistant social', field: 'soc' }],
+    sciences: [{ id: 'info-umons', name: 'Informatique', field: 'cs' }],
+    'ufr-info': [{ id: 'info-lille', name: 'Licence Informatique', field: 'cs' }],
+    'ufr-sciences': [{ id: 'info-sorbonne', name: 'Informatique', field: 'cs' }]
+  },
+  levels: {
+    'info-helha': ['Bloc 1', 'Bloc 2', 'Bloc 3'],
+    'elec-helha': ['Bloc 1', 'Bloc 2', 'Bloc 3'],
+    as: ['Bloc 1', 'Bloc 2', 'Bloc 3'],
+    'info-umons': ['Bloc 1', 'Bloc 2', 'Master 1'],
+    'info-lille': ['Licence 1', 'Licence 2', 'Licence 3'],
+    'info-sorbonne': ['Licence 1', 'Licence 2', 'Master 1']
+  },
+  fields: {
+    cs: { name: 'Informatique', worldwide: 41820 },
+    eng: { name: 'Ingénierie électromécanique', worldwide: 9640 },
+    soc: { name: 'Travail social', worldwide: 6210 }
+  }
+};
+
+const steps = ['country', 'city', 'institution', 'campus', 'unit', 'program', 'level'];
+const stepLabels = {
+  country: 'Pays',
+  city: 'Ville',
+  institution: 'Établissement',
+  campus: 'Campus',
+  unit: 'Unité académique',
+  program: 'Programme',
+  level: 'Niveau'
+};
+
+let current = 0;
+let selection = {};
+let done = false;
+
+function listFor(step) {
+  if (step === 'country') return DATA.countries;
+  if (step === 'city') return DATA.cities[selection.country] || [];
+  if (step === 'institution') return DATA.institutions[selection.city] || [];
+  if (step === 'campus') return DATA.campuses[selection.institution] || [];
+  if (step === 'unit') return DATA.units[selection.campus] || [];
+  if (step === 'program') return DATA.programs[selection.unit] || [];
+  if (step === 'level') return (DATA.levels[selection.program] || []).map(function (l) { return { id: l, name: l }; });
+  return [];
+}
+
+function nameFor(step) {
+  var list = listFor(step);
+  var found = list.find(function (o) { return o.id === selection[step]; });
+  return found ? found.name : '';
+}
+
+function renderBreadcrumb() {
+  var parts = steps.slice(0, current).map(nameFor).filter(Boolean);
+  if (!parts.length) return '';
+  var html = '<div class="breadcrumb">';
+  parts.forEach(function (p, i) {
+    html += '<span>' + p + '</span>';
+    if (i < parts.length - 1) html += '<span class="sep">›</span>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function render() {
+  var root = document.getElementById('wizard');
+
+  if (done) {
+    var program = DATA.programs[selection.unit].find(function (p) { return p.id === selection.program; });
+    var field = DATA.fields[program.field];
+    var fullPath = steps.map(nameFor);
+
+    var pathHtml = fullPath.map(function (p, i) {
+      var node = '<span class="node">' + p + '</span>';
+      var arrow = i < fullPath.length - 1 ? '<span class="arrow">→</span>' : '';
+      return node + arrow;
+    }).join('');
+
+    root.innerHTML =
+      '<div class="result-header">' +
+        '<div class="check">✓</div>' +
+        '<div class="result-title">Inscription simulée créée</div>' +
+      '</div>' +
+      '<div class="path">' + pathHtml + '</div>' +
+      '<div class="stats">' +
+        '<div class="stat">' +
+          '<p class="stat-label">Communauté locale</p>' +
+          '<p class="stat-value">' + fullPath[2] + '</p>' +
+        '</div>' +
+        '<div class="stat">' +
+          '<p class="stat-label">Communauté mondiale ' + field.name + '</p>' +
+          '<p class="stat-value">' + field.worldwide.toLocaleString('fr-FR') + ' étudiants</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="footer-actions">' +
+        '<button onclick="resetWizard()">Recommencer</button>' +
+      '</div>';
+    return;
+  }
+
+  var step = steps[current];
+  var opts = listFor(step);
+  var optionsHtml = '<option value="">Choisir...</option>' + opts.map(function (o) {
+    var label = o.label ? ' (' + o.label + ')' : '';
+    return '<option value="' + o.id + '">' + o.name + label + '</option>';
+  }).join('');
+
+  root.innerHTML =
+    renderBreadcrumb() +
+    '<div class="step-count">Étape ' + (current + 1) + ' / ' + steps.length + '</div>' +
+    '<label for="select-' + step + '">' + stepLabels[step] + '</label>' +
+    '<select id="select-' + step + '">' + optionsHtml + '</select>' +
+    '<div class="actions">' +
+      (current > 0 ? '<button onclick="back()">Retour</button>' : '') +
+      '<button class="primary" onclick="next()">' + (current === steps.length - 1 ? "S'inscrire" : 'Suivant') + '</button>' +
+    '</div>';
+}
+
+function next() {
+  var step = steps[current];
+  var sel = document.getElementById('select-' + step);
+  if (!sel || !sel.value) return;
+  selection[step] = sel.value;
+  if (current === steps.length - 1) {
+    done = true;
+  } else {
+    current++;
+  }
+  render();
+}
+
+function back() {
+  var step = steps[current];
+  delete selection[step];
+  current--;
+  render();
+}
+
+function resetWizard() {
+  current = 0;
+  selection = {};
+  done = false;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
